@@ -1,0 +1,21 @@
+TEAM_ID=
+
+PRODUCT_NAME=OpenCVKmp
+PRODUCT_BUNDLE_IDENTIFIER=com.example.opencvkmp.OpenCVKmp$(TEAM_ID)
+
+CURRENT_PROJECT_VERSION=1
+MARKETING_VERSION=1.0
+
+// ── OpenCV linker settings ────────────────────────────────────────────────────
+// OpenCVBridge.cpp lives in iosApp/iosApp/ and is compiled by Xcode directly.
+// opencv2.framework must be downloaded first: bash scripts/setup_opencv_ios.sh
+
+// Xcode needs to find OpenCVBridge.h (referenced by OpenCVBridge.cpp).
+HEADER_SEARCH_PATHS = $(inherited) $(PROJECT_DIR)/../composeApp/src/nativeInterop/cinterop
+
+// Device (iphoneos): link OpenCV framework + c++ runtime.
+FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*] = $(inherited) $(PROJECT_DIR)/../opencv-ios
+OTHER_LDFLAGS[sdk=iphoneos*] = $(inherited) -framework opencv2 -lc++
+
+// Simulator (iphonesimulator): no OpenCV (fat framework has no arm64-simulator slice).
+// OpenCVBridge.cpp stubs out via #if TARGET_OS_SIMULATOR — nothing extra to link.
